@@ -1,0 +1,481 @@
+/* ============================================================
+   style.css — 뉴스레터 구독 폼 스타일시트
+   작성 순서: 1) 폰트 → 2) CSS 변수 → 3) 리셋 → 4) 레이아웃
+             → 5) 카드 컴포넌트 → 6) 폼 → 7) 버튼 → 8) 성공화면
+             → 9) 에러 상태 → 10) 반응형
+   ============================================================ */
+
+
+/* ============================================================
+   1. 로컬 폰트 등록 (@font-face)
+   비유: "옷장에 옷을 걸어두는 것처럼, 폰트 파일을 미리 등록해 두면
+         나중에 이름만 불러서 바로 사용할 수 있어요."
+   ============================================================ */
+@font-face {
+  font-family: 'Roboto';           /* 이 폰트를 부를 이름 */
+  src: url('./assets/fonts/Roboto-Regular.ttf') format('truetype');
+  font-weight: 400;                /* Regular 굵기 */
+  font-style: normal;
+  font-display: swap;              /* 폰트 로드 전까지 시스템 폰트로 임시 표시 */
+}
+
+@font-face {
+  font-family: 'Roboto';           /* 같은 이름, 다른 굵기로 등록 */
+  src: url('./assets/fonts/Roboto-Bold.ttf') format('truetype');
+  font-weight: 700;                /* Bold 굵기 */
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* ============================================================
+   2. CSS 변수 (Design Tokens) — style-guide.md 기반
+   비유: "재료를 한 곳에 모아두는 냉장고처럼, 색상/폰트/간격을
+         한 곳에서 관리하면 나중에 수정이 훨씬 쉬워요."
+   ============================================================ */
+:root {
+  /* --- 색상 --- */
+  --color-white:    #FFFFFF;       /* 흰색 — 카드 배경, 텍스트 */
+  --color-grey:     #949494;       /* 회색 — placeholder 텍스트 */
+  --color-blue-800: #242742;       /* 가장 어두운 네이비 — 주요 텍스트, 버튼 배경 */
+  --color-blue-700: #36384D;       /* 약간 밝은 네이비 — 카드 배경 등 */
+  --color-red:      #FF6155;       /* 빨간색 — 에러 상태, 강조 */
+
+  /* 그라디언트 (버튼 호버 시 사용) */
+  --color-gradient-start: #FF6A3A; /* 그라디언트 시작색 (주황) */
+  --color-gradient-end:   #FF527B; /* 그라디언트 끝색 (핑크-레드) */
+
+  /* 에러 상태 색상 */
+  --color-error-bg:     hsl(4, 100%, 96%);  /* 에러 시 입력칸 배경 (연한 빨간색) */
+  --color-error-border: var(--color-red);   /* 에러 시 입력칸 테두리 */
+
+  /* --- 타이포그래피 — Text Preset 1 (데스크톱 제목) --- */
+  --font-size-preset-1:        56px;
+  --line-height-preset-1:      1;    /* 100% */
+
+  /* --- 타이포그래피 — Text Preset 1 Mobile (모바일 제목) --- */
+  --font-size-preset-1-mobile: 40px;
+
+  /* --- 타이포그래피 — Text Preset 2 (본문) --- */
+  --font-size-preset-2:        16px;
+  --line-height-preset-2:      1.5;  /* 150% */
+
+  /* --- 타이포그래피 — Text Preset 3 (소형 레이블) --- */
+  --font-size-preset-3:        12px;
+  --line-height-preset-3:      1.5;
+
+  /* --- 스페이싱 시스템 (8px 기반) --- */
+  --spacing-100:  8px;
+  --spacing-200:  16px;
+  --spacing-300:  24px;
+  --spacing-400:  32px;
+  --spacing-500:  40px;
+  --spacing-600:  48px;
+  --spacing-800:  64px;
+  --spacing-900:  72px;
+  --spacing-1300: 104px;
+
+  /* --- 카드 --- */
+  --card-border-radius-desktop: 36px;  /* 데스크톱 카드 모서리 둥글기 */
+  --card-border-radius-mobile:  0px;   /* 모바일 카드 모서리 없음 (전체화면) */
+
+  /* --- 폼 요소 --- */
+  --input-border-radius: 8px;          /* 입력칸 모서리 둥글기 */
+  --btn-border-radius:   8px;          /* 버튼 모서리 둥글기 */
+  --transition-speed:    0.25s ease;   /* 애니메이션 속도 */
+}
+
+
+/* ============================================================
+   3. CSS 리셋 (Reset)
+   비유: "그림을 그리기 전 도화지를 깨끗하게 지우는 것처럼,
+         브라우저마다 다른 기본 스타일을 초기화해요."
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* padding과 border를 요소 크기 안에 포함 */
+  margin: 0;              /* 브라우저 기본 여백 제거 */
+  padding: 0;             /* 브라우저 기본 패딩 제거 */
+}
+
+/* 이미지가 부모 요소를 넘어가지 않도록 설정 */
+img,
+svg {
+  max-width: 100%;
+  display: block;          /* 이미지 아래 불필요한 공백 제거 */
+}
+
+/* 폼 요소들이 부모의 폰트를 상속받도록 설정 (브라우저 기본값이 상속 안 됨) */
+button,
+input {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+
+/* ============================================================
+   4. 기본(모바일 우선) 레이아웃
+   비유: "건물을 지을 때 기초부터 시작하듯, 모바일 레이아웃을
+         기본(Foundation)으로 먼저 작성하고, 그 위에 데스크톱
+         스타일을 덧입히는 방식이에요."
+   ============================================================ */
+body {
+  font-family: 'Roboto', sans-serif;  /* 전체 폰트 설정 */
+  font-size: var(--font-size-preset-2);
+  line-height: var(--line-height-preset-2);
+  color: var(--color-blue-800);
+  background-color: var(--color-white); /* 모바일: 흰색 배경 */
+  min-height: 100vh;                    /* 화면 전체 높이 최소 보장 */
+}
+
+/* 페이지 전체를 감싸는 wrapper */
+.page-wrapper {
+  min-height: 100vh;    /* 화면 전체 높이 */
+  display: flex;        /* 카드를 중앙에 배치하기 위한 Flexbox */
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* ============================================================
+   5. 카드 컴포넌트 (모바일 기본)
+   모바일: 전체 화면 / 이미지 위, 콘텐츠 아래로 세로 배치
+   ============================================================ */
+.card {
+  background-color: var(--color-white);
+  width: 100%;
+  min-height: 100vh;                  /* 모바일: 화면 전체를 채움 */
+  display: flex;
+  flex-direction: column-reverse;     /* 모바일: 이미지를 위로 올리기 위해 역순 배치 */
+                                      /* (HTML 순서: 콘텐츠 먼저, 이미지 나중 → 화면: 이미지 위, 콘텐츠 아래) */
+}
+
+/* 카드 내부 콘텐츠 영역 (제목, 폼 등) */
+.card__content {
+  padding: var(--spacing-500) var(--spacing-300); /* 모바일: 상하 40px, 좌우 24px */
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);            /* 각 요소 사이 24px 간격 */
+}
+
+/* 카드 이미지 wrapper */
+.card__image-wrapper {
+  width: 100%;
+  flex-shrink: 0;                     /* 이미지 영역이 줄어들지 않도록 고정 */
+}
+
+/* 이미지 자체 */
+.card__image {
+  width: 100%;                        /* 모바일: 가로를 꽉 채움 */
+  height: auto;
+  object-fit: cover;
+}
+
+
+/* ============================================================
+   6. 타이포그래피 — 카드 내부 텍스트
+   ============================================================ */
+
+/* 제목: Text Preset 1 Mobile (40px, Bold, 행간 100%) */
+.card__title {
+  font-size: var(--font-size-preset-1-mobile); /* 모바일: 40px */
+  font-weight: 700;
+  line-height: var(--line-height-preset-1);    /* 100% */
+  color: var(--color-blue-800);
+}
+
+/* 본문 설명: Text Preset 2 Regular (16px, 행간 150%) */
+.card__description {
+  font-size: var(--font-size-preset-2);
+  font-weight: 400;
+  line-height: var(--line-height-preset-2);    /* 150% */
+  color: var(--color-blue-800);
+}
+
+
+/* ============================================================
+   7. 체크리스트 스타일
+   ============================================================ */
+.card__list {
+  list-style: none;                   /* HTML 기본 불릿(●) 제거 */
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-100);            /* 항목 사이 8px 간격 */
+}
+
+/* 리스트 각 항목: 아이콘 + 텍스트를 가로로 정렬 */
+.card__list-item {
+  display: flex;
+  align-items: flex-start;           /* 텍스트가 길어져도 아이콘이 위쪽에 고정 */
+  gap: var(--spacing-200);           /* 아이콘과 텍스트 사이 16px 간격 */
+  font-size: var(--font-size-preset-2);
+  line-height: var(--line-height-preset-2);
+}
+
+/* 체크 아이콘 크기 */
+.card__list-icon {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;                    /* 아이콘이 줄어들지 않도록 고정 */
+  margin-top: 2px;                   /* 텍스트 눈높이에 맞게 미세 조정 */
+}
+
+
+/* ============================================================
+   8. 폼(Form) 스타일
+   ============================================================ */
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);           /* 폼 요소들 사이 16px 간격 */
+}
+
+/* 레이블 + 에러메시지를 같은 줄에 배치하는 헤더 */
+.form-group__header {
+  display: flex;
+  justify-content: space-between;   /* 레이블은 좌측, 에러는 우측 */
+  align-items: center;
+}
+
+/* 레이블: Text Preset 3 (12px, Bold) */
+.form-group__label {
+  font-size: var(--font-size-preset-3);
+  font-weight: 700;
+  line-height: var(--line-height-preset-3);
+  color: var(--color-blue-800);
+}
+
+/* 에러 메시지: 기본적으로 빈 텍스트 (JS가 에러 발생 시 텍스트를 채워 넣음) */
+.form-group__error {
+  font-size: var(--font-size-preset-3);
+  font-weight: 700;
+  color: var(--color-red);
+  /* 내용이 없으면 보이지 않고, JS가 텍스트를 넣으면 자동으로 나타남 */
+}
+
+/* 이메일 입력칸 */
+.form-group__input {
+  width: 100%;
+  padding: var(--spacing-200) var(--spacing-300); /* 상하 16px, 좌우 24px */
+  border: 1px solid var(--color-grey);             /* 기본: 회색 테두리 */
+  border-radius: var(--input-border-radius);
+  background-color: var(--color-white);
+  color: var(--color-blue-800);
+  font-size: var(--font-size-preset-2);
+  line-height: var(--line-height-preset-2);
+  outline: none;                                   /* 기본 아웃라인 제거 */
+  cursor: pointer;
+  transition: border-color var(--transition-speed); /* 테두리 색 부드럽게 전환 */
+}
+
+/* 입력칸 포커스 상태: 사용자가 클릭하면 테두리 색이 진하게 변경 */
+.form-group__input:focus {
+  border-color: var(--color-blue-800);
+}
+
+/* placeholder 텍스트 색상 */
+.form-group__input::placeholder {
+  color: var(--color-grey);
+}
+
+
+/* ============================================================
+   9. 버튼 스타일
+   ============================================================ */
+.btn {
+  width: 100%;
+  padding: var(--spacing-200) var(--spacing-300); /* 상하 16px, 좌우 24px */
+  border: none;                      /* 버튼 기본 테두리 제거 */
+  border-radius: var(--btn-border-radius);
+  font-size: var(--font-size-preset-2);
+  font-weight: 700;
+  cursor: pointer;
+  transition:                        /* 여러 속성을 한 번에 부드럽게 전환 */
+    background-color var(--transition-speed),
+    box-shadow var(--transition-speed);
+}
+
+/* 주요 버튼 (파란색 배경, 흰색 텍스트) */
+.btn--primary {
+  background-color: var(--color-blue-800);
+  color: var(--color-white);
+}
+
+/* 
+  호버 효과: 마우스를 올리면 그라디언트 배경 + 글로우 그림자 효과
+  비유: "불 앞에 서면 따뜻한 불빛이 번지는 것처럼,
+         버튼에 마우스를 올리면 주황-핑크 빛이 번집니다."
+*/
+.btn--primary:hover,
+.btn--primary:focus-visible {         /* focus-visible: 키보드 탭 포커스 시에도 동일 효과 */
+  background: linear-gradient(
+    to right,
+    var(--color-gradient-start),      /* #FF6A3A (주황) */
+    var(--color-gradient-end)         /* #FF527B (핑크-레드) */
+  );
+  box-shadow: 0px 16px 32px rgba(255, 97, 85, 0.5);  /* 빨간 계열 글로우 그림자 */
+}
+
+
+/* ============================================================
+   10. 성공 메시지 화면 스타일
+   ============================================================ */
+/* 성공 카드: 기본 카드 스타일 위에 성공 화면 전용 스타일 덮어씌우기 */
+.card--success {
+  flex-direction: column;            /* 세로 배치 (이미지 없으므로 역순 불필요) */
+  justify-content: flex-end;         /* 모바일: 콘텐츠를 하단에 배치 */
+  padding: var(--spacing-500) var(--spacing-300) var(--spacing-600);
+  gap: var(--spacing-400);           /* 각 요소 사이 32px 간격 */
+}
+
+/* 성공 아이콘 */
+.success__icon {
+  width: 64px;
+  height: 64px;
+}
+
+/* 성공 제목: Text Preset 1 Mobile (40px, Bold) */
+.success__title {
+  font-size: var(--font-size-preset-1-mobile); /* 모바일: 40px */
+  font-weight: 700;
+  line-height: var(--line-height-preset-1);    /* 100% */
+  color: var(--color-blue-800);
+}
+
+/* 성공 설명 텍스트 */
+.success__description {
+  font-size: var(--font-size-preset-2);
+  font-weight: 400;
+  line-height: var(--line-height-preset-2);
+  color: var(--color-blue-800);
+}
+
+/* 성공 화면의 사용자 이메일 강조 표시 */
+.success__email {
+  font-weight: 700;                  /* Bold로 강조 */
+  color: var(--color-blue-800);
+}
+
+
+/* ============================================================
+   11. 에러 상태 클래스 (.is-error)
+   JS가 유효성 검사 실패 시 입력칸에 이 클래스를 추가함
+   비유: "신호등이 빨간불로 바뀌듯, 잘못된 입력이 들어오면
+         입력칸이 빨간색으로 변합니다."
+   ============================================================ */
+.form-group__input.is-error {
+  border-color: var(--color-error-border);     /* 빨간 테두리 */
+  background-color: var(--color-error-bg);     /* 연한 빨간 배경 */
+}
+
+
+/* ============================================================
+   12. 유틸리티: 숨김 처리
+   JS에서 특정 요소를 hide/show 할 때 사용
+   ============================================================ */
+/* [hidden] 속성이 있는 요소는 완전히 숨김 (JS에서 .removeAttribute('hidden')으로 보임) */
+[hidden] {
+  display: none !important;
+}
+
+
+/* ============================================================
+   13. 크레딧
+   ============================================================ */
+.attribution {
+  font-size: 11px;
+  text-align: center;
+  padding: var(--spacing-200);
+  color: var(--color-grey);
+}
+
+.attribution a {
+  color: hsl(228, 45%, 44%);
+  text-decoration: none;
+}
+
+.attribution a:hover {
+  text-decoration: underline;
+}
+
+
+/* ============================================================
+   14. 반응형: 태블릿 이상 (768px ~)
+   ============================================================ */
+@media (min-width: 768px) {
+  /* 페이지 배경: 태블릿부터 주변 배경색 적용 */
+  body {
+    background-color: var(--color-blue-700); /* Blue 700 (#36384D) */
+  }
+
+  .page-wrapper {
+    padding: var(--spacing-300);             /* 카드 주변에 여백 추가 */
+  }
+}
+
+
+/* ============================================================
+   15. 반응형: 데스크톱 이상 (1024px ~)
+   비유: "모바일 레이아웃이 세로로 쌓인 블록이라면,
+         데스크톱은 같은 블록을 가로로 나란히 배치하는 방식이에요."
+   ============================================================ */
+@media (min-width: 1024px) {
+  /* 페이지 배경 */
+  body {
+    background-color: var(--color-blue-800); /* Blue 800 (#242742) */
+  }
+
+  /* 카드: 데스크톱 레이아웃 — 가로 배치 */
+  .card {
+    flex-direction: row;           /* 콘텐츠(좌) + 이미지(우) 가로 배치 */
+    border-radius: var(--card-border-radius-desktop); /* 36px 둥근 모서리 */
+    min-height: auto;              /* 모바일에서 설정한 100vh 해제 */
+    width: min(928px, 100%);       /* 최대 928px, 화면보다 크면 100% */
+    overflow: hidden;              /* 카드 둥근 모서리 밖으로 이미지 안 삐져나오도록 */
+    align-items: center;           /* 좌우 영역을 수직 중앙 정렬 */
+  }
+
+  /* 콘텐츠 영역: 데스크톱에서 좌측 배치 */
+  .card__content {
+    padding: var(--spacing-900) var(--spacing-800); /* 상하 72px, 좌우 64px */
+    flex: 1;                       /* 남은 공간을 모두 차지 */
+    gap: var(--spacing-300);
+  }
+
+  /* 제목: 데스크톱에서 56px로 키움 (Text Preset 1) */
+  .card__title {
+    font-size: var(--font-size-preset-1); /* 56px */
+  }
+
+  /* 성공 화면 제목도 56px */
+  .success__title {
+    font-size: var(--font-size-preset-1); /* 56px */
+  }
+
+  /* 이미지 wrapper: 데스크톱에서 우측 배치 */
+  .card__image-wrapper {
+    flex-shrink: 0;                /* 이미지 영역 크기 고정 */
+    width: 400px;                  /* 이미지 영역 너비 고정 */
+    height: 100%;
+    padding: var(--spacing-200);   /* 이미지 주변 여백 */
+  }
+
+  /* 이미지: 데스크톱에서 영역에 꽉 차도록 */
+  .card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 16px;           /* 이미지 자체도 둥근 모서리 */
+  }
+
+  /* 성공 화면: 데스크톱에서 중앙 정렬 */
+  .card--success {
+    flex-direction: column;        /* 세로 배치 유지 */
+    justify-content: center;       /* 수직 중앙 정렬 */
+    max-width: 504px;              /* 성공 카드 최대 너비 */
+    min-height: auto;
+    padding: var(--spacing-600) var(--spacing-800); /* 상하 48px, 좌우 64px */
+    gap: var(--spacing-400);
+  }
+}

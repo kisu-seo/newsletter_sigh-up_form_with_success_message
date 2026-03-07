@@ -1,52 +1,176 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+  <!-- 뷰포트 설정: 모바일 화면에서도 디자인이 올바르게 보이도록 설정 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <!-- SEO: 검색 엔진이 이 페이지를 잘 이해할 수 있도록 설명 추가 -->
+  <meta name="description" content="뉴스레터 구독 폼 - 60,000명 이상의 프로덕트 매니저들과 함께 월간 업데이트를 받아보세요.">
+
+  <!-- 파비콘: 브라우저 탭에 표시되는 작은 아이콘 -->
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
-  
-  <title>Frontend Mentor | Newsletter sign-up form with success message</title>
 
-  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
-  <style>
-    .attribution { font-size: 11px; text-align: center; }
-    .attribution a { color: hsl(228, 45%, 44%); }
-  </style>
+  <!-- Google Fonts: Roboto 폰트를 인터넷에서 불러오는 대신 로컬 폰트 파일을 사용 (style.css에서 정의) -->
+
+  <!-- 외부 스타일시트 연결 -->
+  <link rel="stylesheet" href="./style.css">
+
+  <title>Newsletter sign-up form with success message</title>
 </head>
+
 <body>
 
-  <!-- Sign-up form start -->
+  <!-- 
+    페이지의 핵심 콘텐츠 영역 (요리로 비유하면: 이 안에 있는 게 '메인 요리')
+    스크린 리더는 <main>을 만나면 "여기가 핵심 내용입니다"라고 알려줌
+  -->
+  <main class="page-wrapper">
 
-  Stay updated!
+    <!-- =====================================================
+         [섹션 1] 구독 폼 카드 (기본적으로 화면에 보이는 상태)
+         ===================================================== -->
+    <section class="card" id="signup-section" aria-label="뉴스레터 구독 폼">
+      <!-- 
+        데스크톱: 콘텐츠(좌) + 이미지(우) Flexbox 배치
+        모바일: 이미지(상) + 콘텐츠(하) 세로 배치
+      -->
 
-  Join 60,000+ product managers receiving monthly updates on:
+      <!-- === 좌측 콘텐츠 영역 === -->
+      <div class="card__content">
 
-  Product discovery and building what matters
-  Measuring to ensure updates are a success
-  And much more!
+        <!-- 제목: Text Preset 1 (데스크톱 56px / 모바일 40px) -->
+        <h1 class="card__title">Stay updated!</h1>
 
-  Email address
-  email@company.com
+        <!-- 설명: Text Preset 2 Regular (16px, 행간 150%) -->
+        <p class="card__description">
+          Join 60,000+ product managers receiving monthly updates on:
+        </p>
 
-  Subscribe to monthly newsletter
+        <!-- 체크리스트: 각 항목 앞에 icon-list.svg 아이콘 표시 -->
+        <ul class="card__list" aria-label="뉴스레터 포함 내용">
+          <li class="card__list-item">
+            <!-- 
+              <img>에 alt="" (빈 값): 장식용 아이콘이므로 스크린 리더가 읽을 필요 없음
+              aria-hidden="true": 스크린 리더에게 이 요소를 완전히 무시하라고 명령
+            -->
+            <img src="./assets/images/icon-list.svg" alt="" aria-hidden="true" class="card__list-icon">
+            <span>Product discovery and building what matters</span>
+          </li>
+          <li class="card__list-item">
+            <img src="./assets/images/icon-list.svg" alt="" aria-hidden="true" class="card__list-icon">
+            <span>Measuring to ensure updates are a success</span>
+          </li>
+          <li class="card__list-item">
+            <img src="./assets/images/icon-list.svg" alt="" aria-hidden="true" class="card__list-icon">
+            <span>And much more!</span>
+          </li>
+        </ul>
 
-  <!-- Sign-up form end -->
+        <!-- 
+          구독 폼 영역
+          novalidate: 브라우저 기본 유효성 검사 UI를 끄고 우리가 직접 JS로 처리
+        -->
+        <form class="signup-form" id="signup-form" novalidate aria-label="이메일 구독 폼">
 
-  <!-- Success message start -->
+          <!-- 
+            레이블 + 에러 메시지를 같은 줄에 배치하기 위한 컨테이너
+            (레이블은 좌측, 에러 메시지는 우측)
+          -->
+          <div class="form-group__header">
+            <!-- 
+              <label>의 for="email-input": <input>의 id와 연결
+              → 레이블을 클릭하면 자동으로 입력칸에 포커스가 이동 (접근성 핵심!)
+            -->
+            <label for="email-input" class="form-group__label">
+              Email address
+            </label>
 
-  Thanks for subscribing!
+            <!-- 
+              에러 메시지 영역
+              aria-live="assertive": 이 영역의 내용이 바뀌면 스크린 리더가 즉시 읽어줌
+              → 시각장애인 사용자도 에러 발생을 바로 알 수 있음
+            -->
+            <span class="form-group__error" id="email-error" aria-live="assertive" role="alert">
+              <!-- JS에서 에러 메시지 텍스트를 이 안에 동적으로 삽입 -->
+            </span>
+          </div>
 
-  A confirmation email has been sent to ash@loremcompany.com. 
-  Please open it and click the button inside to confirm your subscription.
+          <!-- 이메일 입력 필드 -->
+          <!-- aria-describedby: 이 입력칸과 에러 메시지를 연결 → 스크린 리더가 입력칸을 읽을 때 에러 메시지도 함께 읽어줌 -->
+          <input type="email" id="email-input" name="email" class="form-group__input" placeholder="email@company.com"
+            autocomplete="email" aria-describedby="email-error" aria-required="true">
 
-  Dismiss message
+          <!-- 구독 버튼 -->
+          <button type="submit" class="btn btn--primary" id="subscribe-btn">
+            Subscribe to monthly newsletter
+          </button>
 
-  <!-- Success message end -->
-  
-  <div class="attribution">
-    Challenge by <a href="https://www.frontendmentor.io?ref=challenge" target="_blank">Frontend Mentor</a>. 
-    Coded by <a href="#">Your Name Here</a>.
-  </div>
+        </form>
+      </div>
+      <!-- === 좌측 콘텐츠 영역 끝 === -->
+
+      <!-- === 우측 이미지 영역 === -->
+      <div class="card__image-wrapper" aria-hidden="true">
+        <!-- 
+          <picture> 태그: 화면 크기에 따라 다른 이미지를 자동으로 선택
+          → 모바일: illustration-sign-up-mobile.svg
+          → 태블릿: illustration-sign-up-tablet.svg  
+          → 데스크톱: illustration-sign-up-desktop.svg
+        -->
+        <picture>
+          <!-- 데스크톱용 이미지: 화면 너비가 1024px 이상일 때 사용 -->
+          <source media="(min-width: 1024px)" srcset="./assets/images/illustration-sign-up-desktop.svg">
+          <!-- 태블릿용 이미지: 화면 너비가 768px 이상일 때 사용 -->
+          <source media="(min-width: 768px)" srcset="./assets/images/illustration-sign-up-tablet.svg">
+          <!-- 기본(모바일)용 이미지: 위 조건이 모두 해당 없을 때 사용 -->
+          <img src="./assets/images/illustration-sign-up-mobile.svg" alt="뉴스레터 구독 서비스 — 그래프와 분석 대시보드 일러스트"
+            class="card__image">
+        </picture>
+      </div>
+      <!-- === 우측 이미지 영역 끝 === -->
+
+    </section>
+    <!-- [섹션 1] 구독 폼 카드 끝 -->
+
+
+    <!-- =====================================================
+         [섹션 2] 구독 성공 메시지 (기본적으로 화면에 숨겨진 상태)
+         JS에서 폼 제출 성공 시 이 섹션을 보이도록 전환
+         ===================================================== -->
+    <!-- hidden: HTML 기본 속성으로 이 요소를 완전히 숨김. JS가 removeAttribute('hidden')으로 보이게 함 -->
+    <section class="card card--success" id="success-section" aria-label="구독 완료 안내" aria-live="polite" hidden>
+
+      <!-- 성공 아이콘 -->
+      <img src="./assets/images/icon-success.svg" alt="" aria-hidden="true" class="success__icon">
+
+      <!-- 성공 제목: Text Preset 1 스타일 적용 -->
+      <h1 class="success__title">Thanks for subscribing!</h1>
+
+      <!-- 
+        성공 설명: 사용자가 입력한 이메일 주소를 <strong> 태그로 강조하여 동적으로 삽입
+        id="user-email": JS에서 이 부분을 찾아 이메일을 넣기 위한 식별자
+      -->
+      <p class="success__description">
+        A confirmation email has been sent to
+        <!-- JS가 이 <strong> 태그 안에 사용자 이메일을 동적으로 삽입 -->
+        <strong id="user-email" class="success__email"></strong>.
+        Please open it and click the button inside to confirm your subscription.
+      </p>
+
+      <!-- Dismiss 버튼: 클릭 시 다시 폼 화면으로 돌아감 -->
+      <button type="button" class="btn btn--primary" id="dismiss-btn">
+        Dismiss message
+      </button>
+
+    </section>
+    <!-- [섹션 2] 성공 메시지 끝 -->
+
+  </main>
+
+  <!-- JavaScript 파일 연결: body 끝에 배치하여 HTML이 먼저 로드된 후 실행 -->
+  <script src="./script.js"></script>
 </body>
+
 </html>
