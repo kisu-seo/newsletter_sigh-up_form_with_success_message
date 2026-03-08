@@ -3,173 +3,137 @@
 
 <head>
   <meta charset="UTF-8">
-  <!-- 뷰포트 설정: 모바일 화면에서도 디자인이 올바르게 보이도록 설정 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- SEO: 검색 엔진이 이 페이지를 잘 이해할 수 있도록 설명 추가 -->
   <meta name="description" content="뉴스레터 구독 폼 - 60,000명 이상의 프로덕트 매니저들과 함께 월간 업데이트를 받아보세요.">
-
-  <!-- 파비콘: 브라우저 탭에 표시되는 작은 아이콘 -->
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
-
-  <!-- Google Fonts: Roboto 폰트를 인터넷에서 불러오는 대신 로컬 폰트 파일을 사용 (style.css에서 정의) -->
-
-  <!-- 외부 스타일시트 연결 -->
   <link rel="stylesheet" href="./style.css">
-
   <title>Newsletter sign-up form with success message</title>
 </head>
 
 <body>
 
-  <!-- 
-    페이지의 핵심 콘텐츠 영역 (요리로 비유하면: 이 안에 있는 게 '메인 요리')
-    스크린 리더는 <main>을 만나면 "여기가 핵심 내용입니다"라고 알려줌
-  -->
   <main class="page-wrapper">
 
     <!-- =====================================================
-         [섹션 1] 구독 폼 카드 (기본적으로 화면에 보이는 상태)
+         [뷰 1] 구독 폼 카드 (#signup-section)
+         - 기본 표시 상태. 유효성 검사 통과 시 JS가 hidden 속성을
+           추가하여 이 섹션 전체를 DOM에서 숨김.
          ===================================================== -->
-    <section class="card" id="signup-section" aria-label="뉴스레터 구독 폼">
-      <!-- 
-        데스크톱: 콘텐츠(좌) + 이미지(우) Flexbox 배치
-        모바일: 이미지(상) + 콘텐츠(하) 세로 배치
-      -->
+    <section class="signup-card" id="signup-section" aria-label="뉴스레터 구독 폼">
 
-      <!-- === 좌측 콘텐츠 영역 === -->
-      <div class="card__content">
+      <!-- 좌측 그룹: 텍스트 콘텐츠 + 폼 -->
+      <div class="signup-card__body">
 
-        <!-- 제목: Text Preset 1 (데스크톱 56px / 모바일 40px) -->
-        <h1 class="card__title">Stay updated!</h1>
+        <!-- 텍스트 블록: 제목 / 설명 / 혜택 리스트 -->
+        <div class="signup-card__content">
+          <h1 class="signup-card__title">Stay updated!</h1>
 
-        <!-- 설명: Text Preset 2 Regular (16px, 행간 150%) -->
-        <p class="card__description">
-          Join 60,000+ product managers receiving monthly updates on:
-        </p>
+          <p class="signup-card__description">
+            Join 60,000+ product managers receiving monthly updates on:
+          </p>
 
-        <!-- 체크리스트: 각 항목 앞에 icon-list.svg 아이콘 표시 -->
-        <ul class="card__list" aria-label="뉴스레터 포함 내용">
-          <li class="card__list-item">
-            <!-- 
-              <img>에 alt="" (빈 값): 장식용 아이콘이므로 스크린 리더가 읽을 필요 없음
-              aria-hidden="true": 스크린 리더에게 이 요소를 완전히 무시하라고 명령
-            -->
-            <img src="./assets/images/icon-list.svg" alt="" aria-hidden="true" class="card__list-icon">
-            <span>Product discovery and building what matters</span>
-          </li>
-          <li class="card__list-item">
-            <img src="./assets/images/icon-list.svg" alt="" aria-hidden="true" class="card__list-icon">
-            <span>Measuring to ensure updates are a success</span>
-          </li>
-          <li class="card__list-item">
-            <img src="./assets/images/icon-list.svg" alt="" aria-hidden="true" class="card__list-icon">
-            <span>And much more!</span>
-          </li>
-        </ul>
+          <!-- aria-label: 리스트 자체의 목적을 스크린 리더에 전달 -->
+          <ul class="signup-card__list" aria-label="뉴스레터 포함 내용">
+            <li class="signup-card__list-item">
+              <!-- aria-hidden: 장식용 아이콘이므로 스크린 리더 읽기 제외 -->
+              <img src="./assets/images/icon-list.svg" alt="" aria-hidden="true" class="signup-card__list-icon">
+              <span>Product discovery and building what matters</span>
+            </li>
+            <li class="signup-card__list-item">
+              <img src="./assets/images/icon-list.svg" alt="" aria-hidden="true" class="signup-card__list-icon">
+              <span>Measuring to ensure updates are a success</span>
+            </li>
+            <li class="signup-card__list-item">
+              <img src="./assets/images/icon-list.svg" alt="" aria-hidden="true" class="signup-card__list-icon">
+              <span>And much more!</span>
+            </li>
+          </ul>
+        </div>
+        <!-- /signup-card__content -->
 
-        <!-- 
-          구독 폼 영역
-          novalidate: 브라우저 기본 유효성 검사 UI를 끄고 우리가 직접 JS로 처리
+        <!--
+          novalidate: 브라우저 내장 유효성 검사 UI를 비활성화.
+          유효성 검사는 script.js의 submit 이벤트 핸들러에서 직접 처리.
         -->
         <form class="signup-form" id="signup-form" novalidate aria-label="이메일 구독 폼">
 
-          <!-- 
-            레이블 + 에러 메시지를 같은 줄에 배치하기 위한 컨테이너
-            (레이블은 좌측, 에러 메시지는 우측)
-          -->
           <div class="form-group__header">
-            <!-- 
-              <label>의 for="email-input": <input>의 id와 연결
-              → 레이블을 클릭하면 자동으로 입력칸에 포커스가 이동 (접근성 핵심!)
+            <label for="email-input" class="form-group__label">Email address</label>
+            <!--
+              aria-live="assertive": 에러 텍스트가 삽입될 때 스크린 리더가 즉시 알림.
+              role="alert": 보조 기술에 이 영역이 오류 메시지 컨테이너임을 명시.
             -->
-            <label for="email-input" class="form-group__label">
-              Email address
-            </label>
-
-            <!-- 
-              에러 메시지 영역
-              aria-live="assertive": 이 영역의 내용이 바뀌면 스크린 리더가 즉시 읽어줌
-              → 시각장애인 사용자도 에러 발생을 바로 알 수 있음
-            -->
-            <span class="form-group__error" id="email-error" aria-live="assertive" role="alert">
-              <!-- JS에서 에러 메시지 텍스트를 이 안에 동적으로 삽입 -->
-            </span>
+            <span class="form-group__error" id="email-error" aria-live="assertive" role="alert"></span>
           </div>
 
-          <!-- 이메일 입력 필드 -->
-          <!-- aria-describedby: 이 입력칸과 에러 메시지를 연결 → 스크린 리더가 입력칸을 읽을 때 에러 메시지도 함께 읽어줌 -->
+          <!--
+            aria-describedby: 에러 메시지 span(#email-error)을 이 입력칸의 설명으로 연결.
+            aria-required: 필수 값임을 보조 기술에 전달.
+          -->
           <input type="email" id="email-input" name="email" class="form-group__input" placeholder="email@company.com"
             autocomplete="email" aria-describedby="email-error" aria-required="true">
 
-          <!-- 구독 버튼 -->
           <button type="submit" class="btn btn--primary" id="subscribe-btn">
             Subscribe to monthly newsletter
           </button>
-
         </form>
-      </div>
-      <!-- === 좌측 콘텐츠 영역 끝 === -->
 
-      <!-- === 우측 이미지 영역 === -->
-      <div class="card__image-wrapper" aria-hidden="true">
-        <!-- 
-          <picture> 태그: 화면 크기에 따라 다른 이미지를 자동으로 선택
-          → 모바일: illustration-sign-up-mobile.svg
-          → 태블릿: illustration-sign-up-tablet.svg  
-          → 데스크톱: illustration-sign-up-desktop.svg
+      </div>
+      <!-- /signup-card__body -->
+
+      <!-- 우측 그룹: 반응형 일러스트 이미지 -->
+      <!-- aria-hidden: 장식용 이미지 영역 전체를 스크린 리더에서 제외 -->
+      <div class="signup-card__image-wrapper" aria-hidden="true">
+        <!--
+          <picture>: 화면 너비에 따라 최적 해상도의 이미지를 선택.
+          768px 미만 → mobile, 768px 이상 → tablet, 1024px 이상 → desktop
         -->
         <picture>
-          <!-- 데스크톱용 이미지: 화면 너비가 1024px 이상일 때 사용 -->
           <source media="(min-width: 1024px)" srcset="./assets/images/illustration-sign-up-desktop.svg">
-          <!-- 태블릿용 이미지: 화면 너비가 768px 이상일 때 사용 -->
           <source media="(min-width: 768px)" srcset="./assets/images/illustration-sign-up-tablet.svg">
-          <!-- 기본(모바일)용 이미지: 위 조건이 모두 해당 없을 때 사용 -->
           <img src="./assets/images/illustration-sign-up-mobile.svg" alt="뉴스레터 구독 서비스 — 그래프와 분석 대시보드 일러스트"
-            class="card__image">
+            class="signup-card__image">
         </picture>
       </div>
-      <!-- === 우측 이미지 영역 끝 === -->
+      <!-- /signup-card__image-wrapper -->
 
     </section>
-    <!-- [섹션 1] 구독 폼 카드 끝 -->
+    <!-- /[뷰 1] 구독 폼 카드 (#signup-section) -->
 
 
     <!-- =====================================================
-         [섹션 2] 구독 성공 메시지 (기본적으로 화면에 숨겨진 상태)
-         JS에서 폼 제출 성공 시 이 섹션을 보이도록 전환
+         [뷰 2] 구독 성공 메시지 (#success-wrapper)
+         - 초기 상태: hidden 속성으로 DOM에서 숨겨진 상태.
+         - 구독 성공 시 JS가 hidden 속성을 제거하여 화면에 표시.
+         - Dismiss 클릭 시 JS가 다시 hidden 속성을 추가하여 감춤.
          ===================================================== -->
-    <!-- hidden: HTML 기본 속성으로 이 요소를 완전히 숨김. JS가 removeAttribute('hidden')으로 보이게 함 -->
-    <section class="card card--success" id="success-section" aria-label="구독 완료 안내" aria-live="polite" hidden>
+    <div class="success-wrapper" id="success-wrapper" hidden>
 
-      <!-- 성공 아이콘 -->
-      <img src="./assets/images/icon-success.svg" alt="" aria-hidden="true" class="success__icon">
+      <!-- aria-live="polite": 콘텐츠 변경 시 스크린 리더가 현재 작업 완료 후 읽어줌 -->
+      <section class="success-card" id="success-section" aria-label="구독 완료 안내" aria-live="polite">
+        <!-- aria-hidden: 장식용 아이콘 -->
+        <img src="./assets/images/icon-success.svg" alt="" aria-hidden="true" class="success-card__icon">
+        <h1 class="success-card__title">Thanks for subscribing!</h1>
+        <p class="success-card__description">
+          A confirmation email has been sent to
+          <!-- JS가 폼 제출 시 이 요소에 사용자 이메일을 동적으로 삽입 -->
+          <strong id="user-email" class="success-card__email"></strong>.
+          Please open it and click the button inside to confirm your subscription.
+        </p>
+      </section>
+      <!-- /success-card -->
 
-      <!-- 성공 제목: Text Preset 1 스타일 적용 -->
-      <h1 class="success__title">Thanks for subscribing!</h1>
-
-      <!-- 
-        성공 설명: 사용자가 입력한 이메일 주소를 <strong> 태그로 강조하여 동적으로 삽입
-        id="user-email": JS에서 이 부분을 찾아 이메일을 넣기 위한 식별자
-      -->
-      <p class="success__description">
-        A confirmation email has been sent to
-        <!-- JS가 이 <strong> 태그 안에 사용자 이메일을 동적으로 삽입 -->
-        <strong id="user-email" class="success__email"></strong>.
-        Please open it and click the button inside to confirm your subscription.
-      </p>
-
-      <!-- Dismiss 버튼: 클릭 시 다시 폼 화면으로 돌아감 -->
+      <!-- Dismiss 클릭 → JS의 resetToFormView() 실행 -->
       <button type="button" class="btn btn--primary" id="dismiss-btn">
         Dismiss message
       </button>
 
-    </section>
-    <!-- [섹션 2] 성공 메시지 끝 -->
+    </div>
+    <!-- /[뷰 2] 구독 성공 메시지 (#success-wrapper) -->
 
   </main>
 
-  <!-- JavaScript 파일 연결: body 끝에 배치하여 HTML이 먼저 로드된 후 실행 -->
+  <!-- body 끝에 배치: HTML 파싱 완료 후 스크립트 실행 보장 -->
   <script src="./script.js"></script>
 </body>
 

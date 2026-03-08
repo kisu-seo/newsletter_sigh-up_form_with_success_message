@@ -1,110 +1,57 @@
-# Frontend Mentor - Newsletter sign-up form with success message
+# Newsletter sign-up form with success message
 
-![Design preview for the Newsletter sign-up form with success message coding challenge](./preview.jpg)
+## Table of contents
 
-## Welcome! 👋
+- [Overview](#overview)
+  - [Screenshot](#screenshot)
+  - [Links](#links)
+- [My process](#my-process)
+  - [Built with](#built-with)
+- [Author](#author)
 
-Thanks for checking out this front-end coding challenge.
+## Overview
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects.
+### Screenshot
 
-**To do this challenge, you need a basic understanding of HTML, CSS and JavaScript.**
+![Project Screenshot](./newsletter_sigh-up_form_with_success_message_1.png)
+![Project Screenshot](./newsletter_sigh-up_form_with_success_message_2.png)
 
-## The challenge
+### Links
 
-Your challenge is to build out this newsletter form and get it looking as close to the design as possible.
+- Solution URL: [Solution URL](https://github.com/kisu-seo/newsletter_sigh-up_form_with_success_message)
+- Live Site URL: [Live URL](https://kisu-seo.github.io/newsletter_sigh-up_form_with_success_message/)
 
-You can use any tools you like to help you complete the challenge. So if you've got something you'd like to practice, feel free to give it a go.
+## My process
 
-Your users should be able to:
+### Built with
 
-- Add their email and submit the form
-- See a success message with their email after successfully submitting the form
-- See form validation messages if:
-  - The field is left empty
-  - The email address is not formatted correctly
-- View the optimal layout for the interface depending on their device's screen size
-- See hover and focus states for all interactive elements on the page
+- **Semantic HTML5 Markup** — Used `<main>`, `<section>`, `<form>`, `<label>`, `<input>`, `<button>`, and `<picture>` elements to structure the page semantically. Two independent views (signup form / success message) are each wrapped in their own landmark elements (`#signup-section`, `#success-wrapper`), logically separating concerns in the DOM.
 
-Want some support on the challenge? [Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
+- **CSS Custom Properties (Design Tokens)** — All design values are registered in `:root` as a single source of truth. Variables cover colors (`--color-blue-800`, `--color-red`), typography presets (`--font-size-preset-1` at 56px, `--font-size-preset-1-mobile` at 40px, `--font-size-preset-2` at 16px), an 8px-based spacing scale (`--spacing-100` through `--spacing-900`), and UI tokens (`--card-border-radius`, `--input-border-radius`, `--btn-border-radius`, `--transition-speed`).
 
-## Where to find everything
+- **BEM Naming Convention** — Applied Block-Element-Modifier naming throughout. Class names such as `.signup-card__body`, `.signup-card__list-item`, `.form-group__header`, `.form-group__error`, `.success-card__title`, and `.btn--primary` clearly express parent component, element role, and state, maximizing readability and maintainability.
 
-Your task is to build out the project to the designs inside the `/design` folder. You will find both a mobile and a desktop version of the design. 
+- **Mobile-First Responsive Design (2 Breakpoints)** — Base styles target mobile (< 768px). Two `@media (min-width: …)` breakpoints progressively enhance the layout: **768px** transitions the card from full-screen to a centered rounded card, and the success wrapper into a white card container. **1024px** switches the signup card to a two-column Flexbox row layout with a text column on the left and an image column on the right.
 
-The designs are in JPG static format. Using JPGs will mean that you'll need to use your best judgment for styles such as `font-size`, `padding` and `margin`. 
+- **CSS Flexbox** — The primary layout mechanism throughout the project. The `.signup-card` uses `flex-direction: column-reverse` on mobile to visually reorder image above content without changing HTML source order. At 1024px, it switches to `flex-direction: row` with `justify-content: space-between` to push content and image to opposite ends of the card.
 
-If you would like the design files (we provide Sketch & Figma versions) to inspect the design in more detail, you can [subscribe as a PRO member](https://www.frontendmentor.io/pro).
+- **Responsive Images via `<picture>`** — A `<picture>` element with two `<source>` tags serves three different SVG illustrations based on screen width: `illustration-sign-up-mobile.svg` (default), `illustration-sign-up-tablet.svg` (≥ 768px), and `illustration-sign-up-desktop.svg` (≥ 1024px). This avoids loading unnecessarily large assets on smaller screens.
 
-All the required assets for this project are in the `/assets` folder. The images are already exported for the correct screen size and optimized.
+- **View Switching via HTML `hidden` Attribute** — Instead of toggling CSS classes, the two views are shown and hidden by adding and removing the native HTML `hidden` attribute (mapped to `display: none !important` via a utility rule). This keeps the JS free of CSS-specific knowledge and ensures the hidden state is also conveyed to assistive technologies.
 
-We also include variable and static font files for the required fonts for this project. You can choose to either link to Google Fonts or use the local font files to host the fonts yourself. Note that we've removed the static font files for the font weights that aren't needed for this project.
+- **Client-Side Form Validation (Vanilla JS)** — The `submit` event's default browser behavior is suppressed via `event.preventDefault()`. Two sequential checks are performed: (1) empty value guard, (2) regex format check (`/^[^\s@]+@[^\s@]+\.[^\s@]+$/`). On failure, `showError()` applies the `.is-error` class and sets `aria-invalid="true"`. On success, `clearError()` resets state and `showSuccessView()` performs the view transition.
 
-There is also a `style-guide.md` file containing the information you'll need, such as color palette and fonts.
+- **Modular JavaScript Architecture** — Logic is decomposed into single-responsibility functions: `isValidEmail()` for validation, `showError()` / `clearError()` for error UI state, `showSuccessView()` for the form → success transition, and `resetToFormView()` for the success → form transition. Event handlers are kept slim by delegating to these named functions.
 
-## Using AI coding assistants
+- **JSDoc Documentation** — All functions are annotated with JSDoc-standard block comments specifying `@description`, `@param` types, and `@returns`. This enables IDE IntelliSense and serves as inline API documentation for future maintainers.
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+- **ARIA Accessibility** — Form accessibility is implemented with `aria-live="assertive"` and `role="alert"` on the error message span (enables immediate screen reader announcement on error injection), `aria-describedby` linking the input to its error message container, `aria-required="true"` on the email input, and `aria-invalid="true"` set dynamically on validation failure. Decorative images use `aria-hidden="true"`. The success section uses `aria-live="polite"` to announce the view change after current speech completes.
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage—offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
+- **Desktop-Only Hover States** — The button's gradient hover effect (`:hover`, `:focus-visible`) is defined exclusively inside the `@media (min-width: 1024px)` block. On touch-based mobile and tablet devices, no persistent hover styles are applied, preventing the "sticky hover" issue common on touchscreens.
 
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner—guiding you toward solutions rather than just giving you the answers.
+- **Local Roboto Font via `@font-face`** — The Roboto typeface (Regular 400 and Bold 700) is loaded from local `.ttf` files using `@font-face`, eliminating external network requests to Google Fonts. `font-display: swap` is specified to prevent invisible text during font loading.
 
-**Note:** These files are designed to help you *learn*, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
+## Author
 
-## Building your project
-
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
-
-1. Initialize your project as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/).
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
-
-## Deploying your project
-
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
-
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
-
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://medium.com/frontend-mentor/frontend-mentor-trusted-hosting-providers-bf000dfebe).
-
-## Create a custom `README.md`
-
-We strongly recommend overwriting this `README.md` with a custom one. We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code.
-
-The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings. Please feel free to edit our template as much as you like.
-
-Once you've added your information to the template, delete this file and rename the `README-template.md` file to `README.md`. That will make it show up as your repository's README file.
-
-## Submitting your solution
-
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://medium.com/frontend-mentor/a-complete-guide-to-submitting-solutions-on-frontend-mentor-ac6384162248) for tips on how to do this.
-
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
-
-## Sharing your solution
-
-There are multiple places you can share your solution:
-
-1. Share your solution page in the **#finished-projects** channel of our [community](https://www.frontendmentor.io/community). 
-2. Tweet [@frontendmentor](https://twitter.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in the tweet. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on other social channels like LinkedIn.
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
-
-We provide templates to help you share your solution once you've submitted it on the platform. Please do edit them and include specific questions when you're looking for feedback. 
-
-The more specific you are with your questions the more likely it is that another member of the community will give you feedback.
-
-## Got feedback for us?
-
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
-
-This challenge is completely free. Please share it with anyone who will find it useful for practice.
-
-**Have fun building!** 🚀
+- Website - [Kisu Seo](https://github.com/kisu-seo)
+- Frontend Mentor - [@kisu-seo](https://www.frontendmentor.io/profile/kisu-seo)
